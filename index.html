@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8'/%3E%3Cpath fill='%23fff' d='M2 1h4v1h1v5H5V5H3v2H1V2h1zm1 2v1h2V3z'/%3E%3C/svg%3E">
+<meta name="description" content="Retro video game portfolio of Abhijeet. Projects as levels, skills as power-ups.">
+<title>Abhijeet: Portfolio Quest</title>
+<meta name="claude:search" content="A black and white retro video game portfolio for Abhijeet. Projects appear as levels on a map and skills as collectable power-up blocks, with contact links at the end.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#000;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--fg);font:400 17px/1.55 'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:900px;margin:auto;padding:0 18px}
+h1,h2,h3,.btn,.block b,#hud{font-family:'Pixelify Sans',monospace}
+header{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:28px;padding-top:40px;padding-bottom:40px}
+h1{font:400 min(10.4vw,96px)/1.2 'Press Start 2P',monospace;text-shadow:.07em .07em 0 var(--bg),.13em .13em 0 var(--fg)}
+header p{font-size:clamp(20px,5vw,28px);max-width:30ch}
+.btn{display:inline-block;align-self:flex-start;font-size:22px;font-weight:700;color:var(--fg);background:var(--bg);text-decoration:none;border:4px solid var(--fg);padding:12px 20px;box-shadow:6px 6px 0 var(--fg);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--fg);background:var(--fg);color:var(--bg)}
+.btn:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--fg)}
+:focus-visible{outline:4px dashed var(--fg);outline-offset:4px}
+.ground{height:32px;background:repeating-conic-gradient(var(--fg) 0 25%,var(--bg) 0 50%) 0 0/32px 32px}
+section{padding-top:72px;padding-bottom:24px}
+h2{font-size:clamp(38px,10vw,68px);line-height:1;margin-bottom:36px}
+.map{list-style:none;display:grid}
+.level{position:relative;border:4px solid var(--fg);padding:20px;background:var(--bg);width:min(100%,600px);transition:transform .2s steps(3),box-shadow .2s steps(3)}
+.level:nth-child(even){justify-self:end}
+.level+.level{margin-top:48px}
+.level+.level::before{content:"";position:absolute;bottom:calc(100% + 4px);left:50%;height:48px;border-left:6px dotted var(--fg)}
+.level:hover{box-shadow:10px 10px 0 var(--fg);transform:translate(-5px,-5px)}
+.num{font:400 14px 'Press Start 2P',monospace;display:inline-block;background:var(--fg);color:var(--bg);padding:8px 10px;margin-bottom:14px}
+h3{font-size:34px;line-height:1.1;margin-bottom:8px}
+.level .btn{font-size:18px;margin:16px 14px 0 0;padding:8px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.block{min-height:140px;border:4px solid var(--fg);background:var(--bg);color:var(--fg);padding:12px;cursor:pointer;font:400 15px/1.35 'Space Grotesk',sans-serif;box-shadow:inset -6px -6px 0 var(--fg)}
+.block b{display:block;font-size:23px;line-height:1.1;margin-bottom:8px}
+.block span{visibility:hidden}
+.block:hover{animation:bump .25s steps(3)}
+.block[aria-pressed="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+.block[aria-pressed="true"] span{visibility:visible}
+@keyframes bump{50%{transform:translateY(-12px)}}
+#hud{font-size:22px;margin:-20px 0 24px}
+footer{padding-top:72px;padding-bottom:40px}
+footer .links{display:flex;flex-wrap:wrap;gap:18px;margin:24px 0 40px}
+#xp{position:fixed;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+#xp i{display:block;height:8px;background:var(--fg);transform-origin:left;transform:scaleX(0)}
+.reveal{opacity:0;translate:0 32px;transition:opacity .5s steps(5),translate .5s steps(5),transform .2s,box-shadow .2s}
+.reveal.on{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;translate:0 0}}
+</style>
+</head>
+<body>
+<div id="xp"><i></i></div>
+<header class="wrap">
+  <h1 id="name"></h1>
+  <p id="intro"></p>
+  <a class="btn" href="#levels" id="start"></a>
+</header>
+<div class="ground"></div>
+<main class="wrap">
+  <section id="levels"><h2 id="lt"></h2><ol class="map" id="map"></ol></section>
+  <section><h2 id="pt"></h2><p id="hud" aria-live="polite"></p><div class="grid" id="grid"></div></section>
+</main>
+<footer class="wrap"><h2 id="ct"></h2><p id="cx"></p><div class="links" id="links"></div><small id="copy"></small></footer>
+
+<script>
+/* ========== EDIT YOUR TEXT HERE ========== */
+const TEXT = {
+  name: "ABHIJEET",
+  intro: "CSE student in Bengaluru. I build web apps by directing AI tools.",
+  start: "Press start",
+  levelsTitle: "Select a level",
+  levelWord: "LV",
+  playWord: "Play live",
+  codeWord: "View repo",
+  levels: [ // [name, description, live link, repo link (optional)]
+    ["TERRALIGN 2.0","Planetary research and mission analysis platform: Earth analogues, lunar and Martian terrain, and an AI research assistant.","https://terralign-green.vercel.app/"],
+    ["APSIS","Orbital debris tracking and collision avoidance on a 3D globe, with AI mission briefs. Built with a teammate.","https://apsis-orbital-dusky.vercel.app"],
+    ["AEGIS","Threat intelligence platform with Isolation Forest ML, MITRE ATT&CK mapping, Gemini briefs and a 3D dashboard. Top 8 at Code Clash 2026.","https://aegis-tau-two.vercel.app/aegis"],
+    ["ZYVO","Multilingual, voice-first business operations platform supporting five industry-specific workflows.","https://zyvo-delta.vercel.app/","https://github.com/selfabhijeetkumar/ZYVO"],
+    ["AUDRYN","Evidence-first multi-agent financial audit intelligence system.","https://frontend-chi-nine-98.vercel.app/"],
+    ["CODEAURA","AI code execution visualizer built with Next.js, Three.js, Gemini and Monaco Editor, made for the AAVISHKAR hackathon.","https://codeaura-psi.vercel.app"],
+    ["Loopgate","Smart recycling assistant built for Code Clash 2.0.","https://loopgate-rose.vercel.app"],
+    ["The Regret Archive","A dark, cinematic web experience where anonymous regrets become a living 3D galaxy.","https://the-regret-archive.vercel.app"],
+    ["GitHub Finder","3D GitHub profile explorer built with Next.js, Three.js and Framer Motion.","https://github-finder-two-pink.vercel.app"],
+    ["Nexus AI","Futuristic AI chat platform built with Next.js, React Three Fiber and Framer Motion.","https://nexus-ai-chatbot-sepia.vercel.app"],
+    ["QuestForge AI","Checks scholarship documents for application readiness before you submit.","https://questforge-ai-staging.vercel.app"],
+    ["HandConnect","Real-time hand tracking augmented reality experience in the browser.","https://selfabhijeetkumar.github.io/HandConnect/"],
+    ["PhysicsVerse","A physics project for the web.","https://physics-project-iota.vercel.app"]
+  ],
+  powerTitle: "Power-ups",
+  collected: "Tap a block. Collected",
+  allDone: "All power-ups collected!",
+  powers: [ // [skill, what it does]
+    ["Next.js","Full web apps"],["React","Interactive UI"],["Tailwind","Fast styling"],
+    ["Supabase","Data and backend"],["Three.js","3D on the web"],["GSAP","Animation"],
+    ["Gemini API","AI features"],["C++","Data structures and algorithms"],["AI direction","Prompting tools to ship"]
+  ],
+  contactTitle: "Continue?",
+  contactText: "Have a project or a team that needs a player? Say hello.",
+  links: [
+    ["Email me","mailto:selfabhijeetkumar@gmail.com"],
+    ["GitHub","https://github.com/selfabhijeetkumar"],
+    ["LinkedIn","https://www.linkedin.com/in/abhijeet-kumar12"]
+  ],
+  copyright: "© 2026 Abhijeet"
+};
+/* ========== END OF TEXT ========== */
+
+const $ = id => document.getElementById(id);
+const put = (id, t) => $(id).textContent = t;
+const ext = u => u.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
+put("name",TEXT.name); put("intro",TEXT.intro); put("start",TEXT.start);
+put("lt",TEXT.levelsTitle); put("pt",TEXT.powerTitle); put("ct",TEXT.contactTitle);
+put("cx",TEXT.contactText); put("copy",TEXT.copyright);
+$("map").innerHTML = TEXT.levels.map(([n,d,u,r],i) =>
+  `<li class="level reveal"><span class="num">${TEXT.levelWord} ${i+1}</span><h3>${n}</h3><p>${d}</p>${u?`<a class="btn" href="${u}"${ext(u)}>${TEXT.playWord}</a>`:""}${r?`<a class="btn" href="${r}"${ext(r)}>${TEXT.codeWord}</a>`:""}</li>`).join("");
+$("grid").innerHTML = TEXT.powers.map(([n,d]) =>
+  `<button class="block" aria-pressed="false"><b>${n}</b><span>${d}</span></button>`).join("");
+$("links").innerHTML = TEXT.links.map(([n,u]) => `<a class="btn" href="${u}"${ext(u)}>${n}</a>`).join("");
+
+const got = new Set();
+const hud = () => put("hud", got.size === TEXT.powers.length ? TEXT.allDone : `${TEXT.collected} ${got.size}/${TEXT.powers.length}`);
+document.querySelectorAll(".block").forEach((b,i) => b.onclick = () => {
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  got.add(i); hud();
+});
+hud();
+
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+  }), {threshold:.15});
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+} else document.querySelectorAll(".reveal").forEach(el => el.classList.add("on"));
+
+addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  document.querySelector("#xp i").style.transform = `scaleX(${max > 0 ? scrollY/max : 0})`;
+}, {passive:true});
+</script>
+</body>
+</html>
